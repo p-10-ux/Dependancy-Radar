@@ -1,7 +1,7 @@
 // Static analysis helpers. Every function here only reads text/bytes and returns findings.
 import {
   BINARY_RULE, CODE_EXTENSIONS, CODE_RULES, ENTROPY_RULE, INSTALL_SCRIPT_HOOKS, KNOWN_HOSTS,
-  MANIFEST_RULES, SUPPLY_RULES, TEXT_EXTENSIONS, TEXT_RULES,
+  MANIFEST_RULES, SKIP_CODE_FILES, SUPPLY_RULES, TEXT_EXTENSIONS, TEXT_RULES,
 } from './rules.js';
 import { isBinary } from './archive.js';
 import { POPULAR_PACKAGES } from './popularPackages.js';
@@ -59,7 +59,7 @@ function runLineRules(rules, text, { file, pkg }) {
     let hits = 0;
     for (let i = 0; i < lines.length && hits < MAX_PER_RULE_PER_FILE; i++) {
       const m = rule.pattern.exec(lines[i]);
-      if (!m) continue;
+      if (!m || rule.ignore?.test(m[0])) continue;
       let message = rule.message;
       if (rule.hostGroup) {
         const host = m[rule.hostGroup];
@@ -135,6 +135,7 @@ export function analyzeFiles(files, { mode, pkg }) {
       out.push(finding(BINARY_RULE, { file: display, message: 'Native/executable file extension', pkg }));
     }
     const text = f.data.toString('utf8');
+    if (SKIP_CODE_FILES.test(display)) continue;
     if (mode === 'package') {
       if (display === 'package.json') out.push(...analyzeManifest(text, { file: display, pkg }));
       if (CODE_EXTENSIONS.test(display)) out.push(...analyzeCode(text, { file: display, pkg }));

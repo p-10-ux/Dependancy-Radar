@@ -15,9 +15,21 @@
 export const SEVERITY_WEIGHT = { critical: 40, high: 20, medium: 8, low: 3, info: 0 };
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 
-/** 0–100: sum of severity weights, capped. One critical finding alone is already "40". */
+/**
+ * 0–100: sum of severity weights, capped. One critical finding alone is already "40".
+ * Each problem counts once per package: the same rule firing in five files of one package adds its
+ * weight once (otherwise every large package scores 100). Distinct vulnerabilities still count separately.
+ */
 export function riskScore(findings) {
-  return Math.min(100, findings.reduce((sum, f) => sum + (SEVERITY_WEIGHT[f.severity] ?? 0), 0));
+  const seen = new Set();
+  let sum = 0;
+  for (const f of findings) {
+    const key = `${f.package ?? ''}|${f.ruleId}|${f.ruleId === 'OSV_VULNERABILITY' ? f.message : ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    sum += SEVERITY_WEIGHT[f.severity] ?? 0;
+  }
+  return Math.min(100, sum);
 }
 
 // ---------------------------------------------------------------------------
@@ -37,6 +49,10 @@ export const MANIFEST_RULES = {
 // 2. Package code rules (applied to .js/.cjs/.mjs/.ts/.jsx/.tsx/.sh/.py files)
 // ---------------------------------------------------------------------------
 export const CODE_EXTENSIONS = /\.(c|m)?js$|\.(jsx|ts|tsx|sh|py)$/i;
+// Type declarations and source maps contain no runtime code; scanning them only produces duplicates.
+export const SKIP_CODE_FILES = /\.d\.[cm]?ts$|\.map$/i;
+// Link-local cloud instance-metadata addresses are reported by PKG_CLOUD_METADATA instead of PKG_RAW_IP.
+const METADATA_IP = /\b169\.254\.\d{1,3}\.\d{1,3}\b/;
 
 // Hosts that legitimately appear in package code; any other host in a network call is "unknown".
 export const KNOWN_HOSTS = [
@@ -66,6 +82,13 @@ export const CODE_RULES = [
     id: 'PKG_RAW_IP', severity: 'high', title: 'Network call to a raw IP',
     why: 'Legitimate packages use hostnames; a hard-coded IP address is typical of command-and-control servers.',
     pattern: /\b(https?|wss?):\/\/(\d{1,3}\.){3}\d{1,3}\b/, message: 'Contains a URL with a raw IP address',
+    ignore: METADATA_IP,
+  },
+  {
+    id: 'PKG_CLOUD_METADATA', severity: 'medium', title: 'Cloud metadata endpoint',
+    why: 'Instance-metadata endpoints (169.254.169.254 etc.) hand out cloud credentials: normal in cloud SDKs, a red flag anywhere else.',
+    pattern: /\b169\.254\.169\.254\b|\b169\.254\.170\.2\b|\bmetadata\.google\.internal\b|\bfd00:ec2::254\b/i,
+    message: 'Contacts a cloud instance-metadata endpoint (can expose cloud credentials)',
   },
   {
     id: 'PKG_UNKNOWN_HOST', severity: 'medium', title: 'Network call to an unknown host',

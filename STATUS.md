@@ -21,4 +21,7 @@ dependencies, other ecosystems, scans that survive a server restart.
 - All outside HTTP is faked in tests; the suite needs no internet.
 - Checked in a browser: list/search/create/edit/delete, field errors, Escape/focus, import dialog,
   live version check against the real npm registry, text scan, dashboard.
-- A live project scan against real npm tarballs was not run during development (only fixture tarballs).
+- Live project scan of the sample "Orders API" (express, mongodb, lodash 4.17.15, jest, nodemon) against the
+  real npm registry and OSV.dev: all 5 tarballs downloaded, integrity-verified and analysed in ~2 s; found the
+  5 real lodash 4.17.15 advisories (incl. CVE-2021-23337, CVE-2020-8203). Rules were then tuned to cut noise
+  (cloud metadata IPs, .d.ts files, per-package risk scoring); 66 / 66 tests pass.

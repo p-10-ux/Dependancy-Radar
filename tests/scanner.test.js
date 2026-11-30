@@ -3,7 +3,8 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { startTestServer } from './helpers.js';
 import { installFakeOutbound, packument } from './fakeOutbound.js';
 import { makeTgz, makeZip, sha512Integrity } from './archiveFixtures.js';
-import { analyzeCode, analyzeManifest, analyzeText, typosquatMatch } from '../server/scanner/analyze.js';
+import { analyzeCode, analyzeFiles, analyzeManifest, analyzeText, typosquatMatch } from '../server/scanner/analyze.js';
+import { riskScore } from '../server/scanner/rules.js';
 import { ArchiveError, readTgz, readZip } from '../server/scanner/archive.js';
 import { waitForScans } from '../server/services/scanService.js';
 
@@ -60,8 +61,27 @@ describe('rules (unit)', () => {
       'PKG_NEW_FUNCTION', 'PKG_RAW_IP', 'PKG_SENSITIVE_FILE', 'PKG_UNKNOWN_HOST',
     ]);
     assert.deepEqual(analyzeCode("const x = obj.eval(1); fetch('https://registry.npmjs.org/a');"), []);
+    // Cloud metadata IPs get their own medium rule instead of the high "raw IP" one.
+    assert.deepEqual(ids(analyzeCode("const AWS = 'http://169.254.169.254/latest/meta-data';")), ['PKG_CLOUD_METADATA']);
     const evalHit = analyzeCode('a\nb\neval(x)', { file: 'f.js' })[0];
     assert.equal(evalHit.line, 3);
+  });
+
+  test('risk score counts each problem once per package; distinct vulnerabilities add up', () => {
+    const f = (ruleId, severity, pkg, message = '') => ({ ruleId, severity, package: pkg, message });
+    assert.equal(riskScore([f('PKG_EVAL', 'high', 'a@1'), f('PKG_EVAL', 'high', 'a@1'), f('PKG_EVAL', 'high', 'a@1')]), 20);
+    assert.equal(riskScore([f('PKG_EVAL', 'high', 'a@1'), f('PKG_EVAL', 'high', 'b@1')]), 40);
+    assert.equal(riskScore([f('OSV_VULNERABILITY', 'medium', 'l@1', 'GHSA-1'), f('OSV_VULNERABILITY', 'medium', 'l@1', 'GHSA-2')]), 16);
+    assert.equal(riskScore([f('X', 'critical', 'a'), f('Y', 'critical', 'a'), f('Z', 'critical', 'a')]), 100);
+  });
+
+  test('type declarations and source maps are not scanned', () => {
+    const files = [
+      { path: 'package/index.d.ts', size: 30, data: Buffer.from('declare const t: typeof process.env.NPM_TOKEN; eval(x)') },
+      { path: 'package/index.js.map', size: 10, data: Buffer.from('{"x":"eval(y)"}') },
+      { path: 'package/index.js', size: 8, data: Buffer.from('eval(z)') },
+    ];
+    assert.deepEqual(analyzeFiles(files, { mode: 'package', pkg: 'p@1' }).map((x) => [x.file, x.ruleId]), [['index.js', 'PKG_EVAL']]);
   });
 
   test('manifest install scripts', () => {

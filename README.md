@@ -185,7 +185,9 @@ details for up to 50 advisories).
 A **text scan** runs the text rules over pasted text, or over every text file in an uploaded .zip
 (≤ 5 MB, unpacked in memory). Script files in the zip also get the code rules.
 
-**Risk score (0–100):** each finding adds critical 40, high 20, medium 8, low 3, info 0, capped at 100.
+**Risk score (0–100):** each problem adds critical 40, high 20, medium 8, low 3, info 0, capped at 100.
+A rule counts once per package (the same rule in five files of one package adds its weight once), while
+each distinct vulnerability counts separately. Type declarations (`.d.ts`) and source maps are not scanned.
 
 All rules live in **`server/scanner/rules.js`** (one commented file), so they're easy to extend.
 
@@ -196,6 +198,7 @@ All rules live in **`server/scanner/rules.js`** (one commented file), so they're
 | `PKG_NEW_FUNCTION` | high | new Function() | new Function builds code from a string at runtime, like eval. |
 | `PKG_CHILD_PROCESS` | high | child_process | Spawning shell commands lets a package do anything the user can do. |
 | `PKG_RAW_IP` | high | Network call to a raw IP | Legitimate packages use hostnames; a hard-coded IP address is typical of command-and-control servers. |
+| `PKG_CLOUD_METADATA` | medium | Cloud metadata endpoint | Instance-metadata endpoints (169.254.169.254 etc.) hand out cloud credentials: normal in cloud SDKs, a red flag anywhere else. |
 | `PKG_UNKNOWN_HOST` | medium | Network call to an unknown host | Code that contacts unexpected servers may be sending data out. |
 | `PKG_ENV_DUMP` | medium | Reads the whole environment | Collecting every environment variable is how secrets (tokens, keys) get stolen. |
 | `PKG_ENV_SECRET` | low | Reads a secret-looking env var | Reading tokens/keys is often legitimate, but worth a look in a package that has no reason to. |
@@ -303,5 +306,8 @@ memory (`tests/archiveFixtures.js`), so **no internet is needed**. An unexpected
 - **Process-wide environment reads are flagged, single reads mostly aren't:** `process.env.NODE_ENV` is everywhere in
   normal packages, so only whole-environment dumps (medium) and secret-looking names (low) are reported.
 - **Findings are capped at 500 per scan** (most severe kept) to keep pages and the database reasonable.
+- **Tuned on a live scan.** Scanning the sample "Orders API" project against the real registry showed noise, so cloud
+  metadata IPs got their own medium rule (they appear legitimately in AWS/Azure SDK code), `.d.ts`/`.map` files are
+  skipped, and the risk score counts each rule once per package.
 - **Dashboard risk** combines each project's latest finished scan with version issues (deprecated +20, major +8, minor +2).
 - **Dialogs use the native `<dialog>` element**, which provides focus trapping, Escape to close and focus return.
