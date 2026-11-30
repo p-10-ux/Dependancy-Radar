@@ -1,0 +1,23 @@
+{
+  "name": "dependency-radar",
+  "version": "0.1.0",
+  "description": "Track the packages used across your projects and flag outdated or risky dependencies.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "migrate": "node server/db/migrate.js",
+    "seed": "node server/db/seed.js",
+    "seed:reset": "node server/db/seed.js --reset",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "semver": "^7.8.6"
+  }
+}

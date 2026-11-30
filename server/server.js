@@ -1,0 +1,31 @@
+import { createApp } from './app.js';
+import { config } from './config/env.js';
+import { checkHealth, closePool } from './db/pool.js';
+
+const app = createApp();
+
+const server = app.listen(config.port, (err) => {
+  if (err) {
+    console.error(`Could not start on port ${config.port}: ${err.message}`);
+    process.exit(1);
+  }
+  console.log(`Dependency Radar running at http://localhost:${config.port}`);
+});
+
+// Report database status at boot so a bad DATABASE_URL is obvious immediately.
+checkHealth()
+  .then(({ latencyMs }) => console.log(`[db] connected (${latencyMs}ms)`))
+  .catch((err) => console.error(`[db] cannot connect: ${err.message} — check DATABASE_URL in .env`));
+
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`\n${signal} received, shutting down…`);
+  server.close();
+  server.closeIdleConnections();
+  await closePool().catch(() => {});
+  process.exit(0);
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

@@ -1,0 +1,31 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+const envFile = path.join(rootDir, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const nodeEnv = process.env.NODE_ENV ?? 'development';
+const isTest = nodeEnv === 'test';
+
+// Tests truncate tables, so they must never fall back to the main database.
+const databaseUrl = isTest ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL;
+if (!databaseUrl) {
+  const key = isTest ? 'TEST_DATABASE_URL' : 'DATABASE_URL';
+  throw new Error(`${key} is not set. Copy .env.example to .env and fill it in.`);
+}
+
+function toInt(value, fallback) {
+  const n = Number.parseInt(value ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+export const config = Object.freeze({
+  nodeEnv,
+  isTest,
+  port: toInt(process.env.PORT, 3000),
+  databaseUrl,
+  dbPoolMax: toInt(process.env.DB_POOL_MAX, 10),
+});
