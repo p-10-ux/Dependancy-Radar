@@ -30,7 +30,7 @@ export async function startTestServer() {
   return {
     api,
     baseUrl,
-    reset: () => query('TRUNCATE projects, dependencies RESTART IDENTITY CASCADE'),
+    reset: () => query('TRUNCATE projects, dependencies, package_versions RESTART IDENTITY CASCADE'),
     async close() {
       server.closeAllConnections();
       server.close();

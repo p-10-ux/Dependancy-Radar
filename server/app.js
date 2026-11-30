@@ -6,6 +6,7 @@ import { requestLogger, securityHeaders } from './middleware/http.js';
 import healthRoutes from './routes/health.js';
 import projectRoutes from './routes/projects.js';
 import dependencyRoutes from './routes/dependencies.js';
+import versionRoutes from './routes/versions.js';
 
 export function createApp() {
   const app = express();
@@ -20,7 +21,7 @@ export function createApp() {
   const api = express.Router();
   if (!config.isTest) api.use(requestLogger);
   api.use(express.json({ limit: '200kb' }));
-  api.use(healthRoutes, projectRoutes, dependencyRoutes);
+  api.use(healthRoutes, projectRoutes, dependencyRoutes, versionRoutes);
   api.use(apiNotFound);
 
   app.use('/api', api);

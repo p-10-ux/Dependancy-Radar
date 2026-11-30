@@ -28,4 +28,7 @@ export const config = Object.freeze({
   port: toInt(process.env.PORT, 3000),
   databaseUrl,
   dbPoolMax: toInt(process.env.DB_POOL_MAX, 10),
+  // Outside services (overridable for mirrors; tests mock the HTTP calls instead).
+  registryUrl: (process.env.NPM_REGISTRY_URL ?? 'https://registry.npmjs.org').replace(/\/+$/, ''),
+  osvUrl: (process.env.OSV_API_URL ?? 'https://api.osv.dev').replace(/\/+$/, ''),
 });

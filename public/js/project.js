@@ -3,7 +3,15 @@ import { api, ApiError } from './api.js';
 import { confirmDialog, el, formDialog, infoDialog, showError, toast } from './ui.js';
 
 const projectId = new URLSearchParams(location.search).get('id');
-const state = { project: null, deps: [], filter: 'all' };
+const state = { project: null, deps: [], filter: 'all', versions: new Map() };
+
+const STATUS_LABELS = {
+  up_to_date: ['Up to date', 'badge-ok'],
+  minor_behind: ['Minor update', 'badge-warn'],
+  major_behind: ['Major update', 'badge-bad'],
+  deprecated: ['Deprecated', 'badge-bad'],
+  unknown: ['Unknown', 'badge-unknown'],
+};
 
 const $ = (id) => document.getElementById(id);
 const rows = $('rows');
@@ -19,6 +27,7 @@ async function load() {
     state.project = data;
     state.deps = data.dependencies;
     render();
+    await loadVersions('GET'); // cached statuses only; no registry calls on page load
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) showMissing('This project does not exist (it may have been deleted).');
     else showError(err);
@@ -56,12 +65,47 @@ function renderRow(d) {
     el('td', { class: 'strong mono' }, d.name),
     el('td', { class: 'mono' }, d.versionSpec),
     el('td', {}, el('span', { class: `badge badge-${d.depType}` }, d.depType === 'prod' ? 'prod' : 'dev')),
+    el('td', {}, statusBadge(state.versions.get(d.id))),
     el('td', { class: 'muted clamp' }, d.notes || '—'),
     el('td', { class: 'actions' },
       el('button', { class: 'btn btn-sm', type: 'button', 'aria-label': `Edit ${d.name}`, onclick: () => editDep(d) }, 'Edit'),
       el('button', { class: 'btn btn-sm btn-danger-ghost', type: 'button', 'aria-label': `Remove ${d.name}`, onclick: () => removeDep(d) }, 'Remove'),
     ),
   );
+}
+
+function statusBadge(v) {
+  if (!v) return el('span', { class: 'muted' }, '—');
+  const [label, cls] = STATUS_LABELS[v.status] ?? STATUS_LABELS.unknown;
+  const detail = v.status === 'unknown'
+    ? `Unknown: ${v.reason ?? 'not checked'}`
+    : `Resolves to ${v.resolvedVersion}, latest ${v.latestVersion}${v.deprecated ? ` — deprecated: ${v.deprecated}` : ''}`;
+  return el('span', { class: 'status-cell' },
+    el('span', { class: `badge ${cls}`, title: detail }, label),
+    v.latestVersion && v.status !== 'up_to_date' ? el('span', { class: 'muted mono small' }, ` → ${v.latestVersion}`) : null,
+    el('span', { class: 'visually-hidden' }, `. ${detail}`),
+  );
+}
+
+async function loadVersions(method) {
+  const btn = $('check-btn');
+  if (method === 'POST') { btn.disabled = true; btn.textContent = 'Checking…'; }
+  try {
+    const { data, meta } = await api(`/api/projects/${projectId}/check`, { method });
+    state.versions = new Map(data.map((v) => [v.dependencyId, v]));
+    const c = meta.counts;
+    const checked = data.length - (method === 'GET' ? data.filter((v) => !v.checkedAt).length : 0);
+    $('check-summary').textContent = data.length === 0 || checked === 0
+      ? 'Versions not checked yet.'
+      : `${c.up_to_date} up to date · ${c.minor_behind} minor · ${c.major_behind} major · ${c.deprecated} deprecated · ${c.unknown} unknown`;
+    render();
+    if (method === 'POST') toast(meta.failed ? `Checked, but ${meta.failed} package(s) couldn't be fetched` : 'Versions checked', meta.failed ? 'info' : 'success');
+  } catch (err) {
+    showError(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Check versions';
+  }
 }
 
 function depFields(d = {}) {
@@ -149,5 +193,6 @@ for (const btn of document.querySelectorAll('.seg')) {
 }
 $('add-dep').addEventListener('click', addDep);
 $('import-btn').addEventListener('click', importPackageJson);
+$('check-btn').addEventListener('click', () => loadVersions('POST'));
 
 load();
