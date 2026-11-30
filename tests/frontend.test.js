@@ -7,7 +7,7 @@ before(async () => ({ close, baseUrl } = await startTestServer()));
 after(() => close());
 
 describe('static frontend', () => {
-  for (const [path, script] of [['/', '/js/projects.js'], ['/project.html', '/js/project.js'], ['/demo.html', '/demo.js'], ['/scan.html', '/js/scan-text.js']]) {
+  for (const [path, script] of [['/', '/js/projects.js'], ['/project.html', '/js/project.js'], ['/demo.html', '/demo.js'], ['/scan.html', '/js/scan-text.js'], ['/dashboard.html', '/js/dashboard.js']]) {
     test(`${path} is served and loads its script from a file (no inline JS)`, async () => {
       const res = await fetch(baseUrl + path);
       assert.equal(res.status, 200);
