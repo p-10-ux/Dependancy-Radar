@@ -1,30 +1,24 @@
 # Status
 
-Checked at 21:25 on 30 Nov 2026. Hard stop 23:00; no new features after 22:15.
+Started 21:25, finished about 21:48 on 30 Nov 2026 (hard stop was 23:00).
 
-## What exists (verified)
-- REST API: CRUD for projects and dependencies (`server/routes`, `server/repositories`), bulk add up to 500.
-- Migration runner + `001_init.sql` (projects, dependencies, triggers, cascade).
-- Seed script (3 sample projects, 13 dependencies).
-- Validation: npm package names, semver ranges, consistent `{ error: { code, message, fields } }`.
-- Security headers incl. a CSP that blocks inline scripts and styles.
-- 31 tests, all passing against `TEST_DATABASE_URL`.
-- `public/index.html` + `public/demo.js`: a one-page API demo console (not a real UI).
-- Git repo created; baseline committed.
+## Done (all milestones)
+| Milestone | Commit | Tests after |
+|---|---|---|
+| Baseline (existing API, migrations, seed, demo console) | `c1ea706` | 31 / 31 |
+| M1 Frontend: project list, project page, shared api/ui/css | `581be3d` | 35 / 35 |
+| M2 package.json import | `03c0b3b` | 39 / 39 |
+| M3 Version checker (migration 002, registry, 12h cache, badges) | `43df3b1` | 45 / 45 |
+| M4 Security scanner (migration 003, OSV, tarball + text analysis, typosquat, async) | `ecf8861` | 60 / 60 |
+| M5 Dashboard | `8306287` | 64 / 64 |
+| README + this file | final commit | 64 / 64 |
 
-## What's missing
-- Real frontend (project list, project page, modals).
-- package.json import.
-- Version checker (npm registry).
-- Security scanner (OSV, tarball analysis, text analysis, typosquat, async scans).
-- Dashboard.
-- README for newcomers.
+## Not done / cut
+Nothing from the brief was cut. Out of scope and listed in the README: authentication, transitive
+dependencies, other ecosystems, scans that survive a server restart.
 
-## Timed plan
-| Time | Work |
-|---|---|
-| 21:30–21:55 | M1 Frontend: `index.html`, `project.html`, `css/styles.css`, `js/api.js`, `js/ui.js`. Demo console moves to `demo.html`. |
-| 21:55–22:05 | M2 package.json import endpoint + dialog + tests. |
-| 22:05–22:15 | M3 Version checker, only if it can be finished and tested by 22:15; otherwise cut. |
-| — | M4 Scanner and M5 Dashboard: cut (they need far more than the time left). |
-| 22:15–22:50 | README, final test run, final commit. |
+## Verification notes
+- All outside HTTP is faked in tests; the suite needs no internet.
+- Checked in a browser: list/search/create/edit/delete, field errors, Escape/focus, import dialog,
+  live version check against the real npm registry, text scan, dashboard.
+- A live project scan against real npm tarballs was not run during development (only fixture tarballs).
