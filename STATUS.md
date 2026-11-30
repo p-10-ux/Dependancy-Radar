@@ -14,7 +14,7 @@ Started 21:25, finished about 21:48 on 30 Nov 2026 (hard stop was 23:00).
 | README + this file | final commit | 64 / 64 |
 
 ## Not done / cut
-Nothing from the brief was cut. Out of scope and listed in the README: authentication, transitive
+Nothing from the brief was cut. Out of scope: authentication, transitive
 dependencies, other ecosystems, scans that survive a server restart.
 
 ## Verification notes

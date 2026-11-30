@@ -9,18 +9,13 @@ and other tricks.
 
 ## Features
 
-| Feature | Status |
-|---|---|
-| Projects and dependencies: create, edit, delete, search, paging | ✅ Done |
-| Web UI: project list, project page, modals, toasts, keyboard accessible | ✅ Done |
-| Import a pasted `package.json` (skips git/file/workspace/alias/tag specs with a reason) | ✅ Done |
-| Version checker: latest version from npm, status badges, 12-hour cache | ✅ Done |
-| Security scan of a project: OSV.dev vulnerabilities, tarball code analysis, typosquats | ✅ Done |
-| Text / skill scan: paste text or upload a .zip | ✅ Done |
-| Dashboard: totals, riskiest packages, "which projects use package X" | ✅ Done |
-| Login / multiple users | ❌ Not built |
-| Ecosystems other than npm (pip, Maven…) | ❌ Not built |
-| Scheduled / automatic re-scans | ❌ Not built |
+- Projects and dependencies: create, edit, delete, search, paging
+- Web UI: project list, project page, modals, toasts, keyboard accessible
+- Import a pasted `package.json` (skips git/file/workspace/alias/tag specs with a reason)
+- Version checker: latest version from npm, status badges, 12-hour cache
+- Security scan of a project: OSV.dev vulnerabilities, tarball code analysis, typosquats
+- Text / skill scan: paste text or upload a .zip
+- Dashboard: totals, riskiest packages, "which projects use package X"
 
 ## Prerequisites
 
@@ -275,18 +270,8 @@ memory (`tests/archiveFixtures.js`), so **no internet is needed**. An unexpected
 - The rules are pattern-based (regular expressions), not a full code parser. Expect some false positives
   (e.g. in minified code) and missed cases in heavily obfuscated code.
 - Project scans download every dependency's tarball, so large projects take a while.
-- Only direct dependencies are tracked; transitive dependencies (from a lockfile) aren't.
-- No authentication: anyone who can reach the server can change data.
-- npm only. The popular-package list for typosquat checks is static.
+- The popular-package list used by the typosquat check is a fixed list in the code.
 - Very large registry documents (some packages are 10+ MB) can hit the 8-second timeout and show as `unknown`.
-- Scans are kept forever; there's no endpoint to delete old ones yet.
-
-## Next steps
-
-- Read `package-lock.json` to cover transitive dependencies.
-- A job queue so scans survive restarts, plus scheduled re-scans.
-- Authentication and per-team projects.
-- AST-based analysis to cut false positives; more ecosystems (PyPI).
 
 ## Design decisions
 
