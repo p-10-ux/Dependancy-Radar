@@ -5,6 +5,7 @@ import * as projects from '../repositories/projectRepository.js';
 import * as dependencies from '../repositories/dependencyRepository.js';
 import { parseId } from '../validators/helpers.js';
 import { validateNewDependencies, validateUpdateDependency } from '../validators/dependencyValidator.js';
+import { validateImport } from '../validators/importValidator.js';
 
 const router = Router();
 
@@ -45,6 +46,31 @@ router.post('/projects/:id/dependencies', async (req, res) => {
   } else {
     res.status(201).location(`/api/dependencies/${created[0].id}`).json({ data: created[0] });
   }
+});
+
+// POST /api/projects/:id/import
+// Body: { packageJson: "<pasted package.json>" }. Imports dependencies + devDependencies.
+// Non-semver specs and packages already tracked are skipped (with a reason) instead of failing.
+router.post('/projects/:id/import', async (req, res) => {
+  const projectId = parseId(req.params.id);
+  const { items, skipped } = validateImport(req.body);
+
+  const imported = await withTransaction(async (client) => {
+    if (!(await projects.existsForUpdate(projectId, client))) throw notFound('Project not found');
+    const existing = new Set(await dependencies.findExistingNames(projectId, items.map((d) => d.name), client));
+    const fresh = [];
+    for (const item of items) {
+      if (existing.has(item.name)) skipped.push({ ...item, reason: 'already tracked in this project' });
+      else fresh.push(item);
+    }
+    return fresh.length ? dependencies.insertMany(projectId, fresh, client) : [];
+  });
+
+  const cleanSkipped = skipped.map(({ name, versionSpec, depType, reason }) => ({ name, versionSpec, depType, reason }));
+  res.status(imported.length ? 201 : 200).json({
+    data: { imported, skipped: cleanSkipped },
+    meta: { importedCount: imported.length, skippedCount: cleanSkipped.length },
+  });
 });
 
 // GET /api/dependencies/:id

@@ -170,6 +170,20 @@ export function confirmDialog({ title, message, confirmLabel = 'Confirm', danger
   });
 }
 
+/** A read-only dialog with a Close button. `content` is a Node (or array of Nodes). */
+export function infoDialog({ title, content }) {
+  const id = `dlg-${++dialogCount}`;
+  const closeBtn = el('button', { class: 'btn btn-primary', type: 'button' }, 'Close');
+  const box = el('div', { class: 'dialog-form' },
+    el('h2', { id: `${id}-title` }, title),
+    content,
+    el('div', { class: 'dialog-actions' }, closeBtn),
+  );
+  const dialog = openDialog(box, { labelledBy: `${id}-title` });
+  closeBtn.addEventListener('click', () => dialog.close());
+  closeBtn.focus();
+}
+
 export function formatDate(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

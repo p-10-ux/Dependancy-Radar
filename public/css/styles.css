@@ -133,6 +133,9 @@ main { padding-block: 28px 64px; display: grid; gap: 18px; }
 .field-error, .form-error { color: var(--danger); font-size: 0.88rem; }
 .form-error { background: var(--danger-soft); padding: 8px 10px; border-radius: 8px; }
 
+.skipped { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+.field textarea[name="packageJson"] { font-family: var(--mono); font-size: 0.85rem; }
+
 /* Toasts */
 .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; max-width: min(380px, calc(100vw - 32px)); }
 .toast { padding: 10px 14px; border-radius: 8px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); }

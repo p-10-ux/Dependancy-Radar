@@ -1,6 +1,6 @@
 // Project page: dependency table with add / edit / remove and a prod/dev filter.
 import { api, ApiError } from './api.js';
-import { confirmDialog, el, formDialog, showError, toast } from './ui.js';
+import { confirmDialog, el, formDialog, infoDialog, showError, toast } from './ui.js';
 
 const projectId = new URLSearchParams(location.search).get('id');
 const state = { project: null, deps: [], filter: 'all' };
@@ -115,6 +115,31 @@ async function removeDep(d) {
   }
 }
 
+function importPackageJson() {
+  formDialog({
+    title: 'Paste package.json',
+    description: 'Reads "dependencies" and "devDependencies". Git, file, workspace, alias and tag specs are skipped, as are packages already tracked.',
+    submitLabel: 'Import',
+    fields: [{ name: 'packageJson', label: 'package.json contents', type: 'textarea', rows: 12, required: true, spellcheck: false }],
+    onSubmit: async ({ packageJson }) => {
+      const { data, meta } = await api(`/api/projects/${projectId}/import`, { method: 'POST', body: { packageJson } });
+      await load();
+      toast(`Imported ${meta.importedCount}, skipped ${meta.skippedCount}`, meta.importedCount ? 'success' : 'info');
+      if (data.skipped.length) showSkipped(data.skipped);
+    },
+  });
+}
+
+function showSkipped(skipped) {
+  // Opened after the import dialog closes, so focus lands here.
+  setTimeout(() => infoDialog({
+    title: `Skipped ${skipped.length} entr${skipped.length === 1 ? 'y' : 'ies'}`,
+    content: el('ul', { class: 'skipped' }, skipped.map((s) => el('li', {},
+      el('span', { class: 'mono strong' }, s.name), ' ',
+      el('span', { class: 'mono muted' }, String(s.versionSpec)), ' — ', s.reason))),
+  }), 0);
+}
+
 for (const btn of document.querySelectorAll('.seg')) {
   btn.addEventListener('click', () => {
     state.filter = btn.dataset.filter;
@@ -123,5 +148,6 @@ for (const btn of document.querySelectorAll('.seg')) {
   });
 }
 $('add-dep').addEventListener('click', addDep);
+$('import-btn').addEventListener('click', importPackageJson);
 
 load();

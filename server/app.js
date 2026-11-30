@@ -14,7 +14,8 @@ export function createApp() {
   app.use(securityHeaders);
 
   // Frontend: plain static files from /public (no build step).
-  app.use(express.static(path.join(rootDir, 'public'), { extensions: ['html'], maxAge: config.isTest ? 0 : '1h' }));
+  // Long browser caching only in production; in development an edited JS file must show up on reload.
+  app.use(express.static(path.join(rootDir, 'public'), { extensions: ['html'], maxAge: config.nodeEnv === 'production' ? '1h' : 0 }));
 
   const api = express.Router();
   if (!config.isTest) api.use(requestLogger);

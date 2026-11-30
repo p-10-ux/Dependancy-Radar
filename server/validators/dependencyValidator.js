@@ -10,7 +10,7 @@ const MAX_BATCH = 500;
 // cannot start with "." or "_", at most 214 characters.
 const NPM_NAME = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 
-function checkPackageName(name) {
+export function checkPackageName(name) {
   if (name.length > 214) return 'Must be at most 214 characters';
   if (name !== name.toLowerCase()) return 'npm package names must be lowercase';
   if (!NPM_NAME.test(name)) return 'Not a valid npm package name';
