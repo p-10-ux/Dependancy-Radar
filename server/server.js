@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { checkHealth, closePool } from './db/pool.js';
+import { failInterrupted } from './repositories/scanRepository.js';
 
 const app = createApp();
 
@@ -15,6 +16,9 @@ const server = app.listen(config.port, (err) => {
 // Report database status at boot so a bad DATABASE_URL is obvious immediately.
 checkHealth()
   .then(({ latencyMs }) => console.log(`[db] connected (${latencyMs}ms)`))
+  // Scans run in this process; any left "running" by a previous process can never finish.
+  .then(() => failInterrupted())
+  .then((n) => n && console.log(`[scans] marked ${n} interrupted scan(s) as failed`))
   .catch((err) => console.error(`[db] cannot connect: ${err.message} — check DATABASE_URL in .env`));
 
 let shuttingDown = false;

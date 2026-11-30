@@ -1,6 +1,7 @@
 // Project page: dependency table with add / edit / remove and a prod/dev filter.
 import { api, ApiError } from './api.js';
 import { confirmDialog, el, formDialog, infoDialog, showError, toast } from './ui.js';
+import { pollScan, renderScan } from './scan-view.js';
 
 const projectId = new URLSearchParams(location.search).get('id');
 const state = { project: null, deps: [], filter: 'all', versions: new Map() };
@@ -28,6 +29,7 @@ async function load() {
     state.deps = data.dependencies;
     render();
     await loadVersions('GET'); // cached statuses only; no registry calls on page load
+    await loadLatestScan();
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) showMissing('This project does not exist (it may have been deleted).');
     else showError(err);
@@ -159,6 +161,48 @@ async function removeDep(d) {
   }
 }
 
+// ---------- security scan ----------
+
+let scanning = false;
+
+async function watchScan(id) {
+  const btn = $('scan-btn');
+  scanning = true;
+  btn.disabled = true;
+  btn.textContent = 'Scanning…';
+  $('scan-section').hidden = false;
+  try {
+    const scan = await pollScan(id, (s) => renderScan($('scan-result'), s));
+    if (scan.status === 'done') toast(`Scan finished: risk ${scan.riskScore}/100`, scan.riskScore >= 20 ? 'info' : 'success');
+  } catch (err) {
+    showError(err);
+  } finally {
+    scanning = false;
+    btn.disabled = false;
+    btn.textContent = 'Security scan';
+  }
+}
+
+async function loadLatestScan() {
+  if (scanning) return;
+  try {
+    const { data } = await api(`/api/projects/${projectId}/scans?limit=1`);
+    if (data[0]) watchScan(data[0].id); // shows a finished scan at once, or keeps polling a running one
+  } catch (err) {
+    showError(err);
+  }
+}
+
+async function startScan() {
+  try {
+    const { data } = await api(`/api/projects/${projectId}/scan`, { method: 'POST' });
+    $('scan-section').scrollIntoView({ block: 'nearest' });
+    await watchScan(data.id);
+  } catch (err) {
+    showError(err);
+  }
+}
+
 function importPackageJson() {
   formDialog({
     title: 'Paste package.json',
@@ -194,5 +238,6 @@ for (const btn of document.querySelectorAll('.seg')) {
 $('add-dep').addEventListener('click', addDep);
 $('import-btn').addEventListener('click', importPackageJson);
 $('check-btn').addEventListener('click', () => loadVersions('POST'));
+$('scan-btn').addEventListener('click', startScan);
 
 load();
