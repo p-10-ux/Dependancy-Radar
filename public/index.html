@@ -3,22 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dependency Radar </title>
-  
-  <script src="/demo.js?v=4" defer></script>
+  <title>Projects · Dependency Radar</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/projects.js"></script>
 </head>
 <body>
-  <h1>Dependency Radar </h1>
-  <p>
-    Database: <b id="health"></b>
-    | Project id: <b id="project-id"></b>
-    | Dependency id: <b id="dep-id"></b>
-  </p>
-  <p>
-    <button id="next" type="button">Run next step</button>
-    <button id="reset" type="button">Reset demo</button>
-  </p>
-  <hr>
-  <ol id="steps"></ol>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">Dependency Radar</a>
+      <nav aria-label="Main">
+        <a href="/" aria-current="page">Projects</a>
+        <a href="/demo.html">API demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="page-head">
+      <div>
+        <h1>Projects</h1>
+        <p class="muted">Every project and the npm packages it depends on.</p>
+      </div>
+      <button id="new-project" class="btn btn-primary" type="button">New project</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">
+        <span class="visually-hidden">Search projects</span>
+        <input id="search" type="search" placeholder="Search by name or description" autocomplete="off">
+      </label>
+      <p id="summary" class="muted" aria-live="polite"></p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Description</th>
+            <th scope="col" class="num">Dependencies</th>
+            <th scope="col">Last activity</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty" hidden></p>
+
+    <nav class="pager" aria-label="Pagination">
+      <button id="prev" class="btn" type="button">Previous</button>
+      <span id="page-info" aria-live="polite"></span>
+      <button id="next" class="btn" type="button">Next</button>
+    </nav>
+  </main>
 </body>
 </html>

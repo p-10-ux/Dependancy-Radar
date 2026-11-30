@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project · Dependency Radar</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/project.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">Dependency Radar</a>
+      <nav aria-label="Main">
+        <a href="/">Projects</a>
+        <a href="/demo.html">API demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <p><a href="/" class="back">← All projects</a></p>
+    <div class="page-head">
+      <div>
+        <h1 id="project-name">Loading…</h1>
+        <p id="project-desc" class="muted"></p>
+      </div>
+      <div class="head-actions" id="head-actions" hidden>
+        <button id="add-dep" class="btn btn-primary" type="button">Add dependency</button>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="segmented" role="group" aria-label="Filter by type">
+        <button type="button" class="seg" data-filter="all" aria-pressed="true">All <span id="count-all"></span></button>
+        <button type="button" class="seg" data-filter="prod" aria-pressed="false">Production <span id="count-prod"></span></button>
+        <button type="button" class="seg" data-filter="dev" aria-pressed="false">Dev <span id="count-dev"></span></button>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="table-wrap" hidden>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Version</th>
+            <th scope="col">Type</th>
+            <th scope="col">Notes</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty" hidden></p>
+  </main>
+</body>
+</html>
