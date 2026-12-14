@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { checkHealth, closePool } from './db/pool.js';
+import { ensureAdminUser } from './lib/admin.js';
 import { failInterrupted } from './repositories/scanRepository.js';
 
 const app = createApp();
@@ -19,6 +20,8 @@ checkHealth()
   // Scans run in this process; any left "running" by a previous process can never finish.
   .then(() => failInterrupted())
   .then((n) => n && console.log(`[scans] marked ${n} interrupted scan(s) as failed`))
+  .then(() => ensureAdminUser())
+  .then((admin) => admin && console.log(`[auth] seeded admin user (${admin.email})`))
   .catch((err) => console.error(`[db] cannot connect: ${err.message} — check DATABASE_URL in .env`));
 
 let shuttingDown = false;

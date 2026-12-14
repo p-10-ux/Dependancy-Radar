@@ -2,7 +2,7 @@
 // Dialogs use the native <dialog> element, which gives focus trapping, Escape-to-close
 // and focus return for free. User data is always inserted with textContent, never innerHTML.
 
-import { ApiError, isAbort } from './api.js';
+import { ApiError, api, isAbort } from './api.js';
 
 /** createElement shorthand: el('button', { class: 'btn', type: 'button' }, 'Save') */
 export function el(tag, props = {}, ...children) {
@@ -188,3 +188,42 @@ export function formatDate(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+// ---------- topbar session status ----------
+
+async function syncNavAuth() {
+  const nav = document.querySelector('.topbar nav');
+  if (!nav || window.location.pathname === '/' || window.location.pathname === '/index.html') return;
+
+  try {
+    const { data } = await api('/api/auth/me');
+    const user = data?.user;
+    if (!user) {
+      window.location.assign(`/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+
+    const logoutBtn = el('button', { class: 'btn btn-sm', type: 'button' }, 'Sign out');
+    logoutBtn.addEventListener('click', async () => {
+      logoutBtn.disabled = true;
+      try {
+        await api('/api/auth/logout', { method: 'POST' });
+        window.location.assign('/');
+      } catch (err) {
+        showError(err);
+        logoutBtn.disabled = false;
+      }
+    });
+
+    const badge = el('span', { class: 'nav-user' },
+      el('span', { class: 'muted small' }, user.name),
+      user.role === 'admin' ? el('span', { class: 'badge badge-prod' }, 'admin') : null,
+      logoutBtn,
+    );
+    nav.append(badge);
+  } catch {
+    /* keep nav as-is on transient network failure */
+  }
+}
+
+syncNavAuth();

@@ -1,4 +1,5 @@
 import { closePool, query, withTransaction } from './pool.js';
+import { ensureAdminUser } from '../lib/admin.js';
 import * as projects from '../repositories/projectRepository.js';
 import * as dependencies from '../repositories/dependencyRepository.js';
 
@@ -37,6 +38,9 @@ const SAMPLE = [
 ];
 
 export async function seed({ reset = false } = {}) {
+  const admin = await ensureAdminUser();
+  if (admin) console.log(`[seed] created admin user: ${admin.email}`);
+
   if (reset) {
     await query('TRUNCATE projects, dependencies RESTART IDENTITY CASCADE');
     console.log('[seed] cleared existing data');

@@ -36,6 +36,9 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     /* non-JSON body */
   }
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/api/auth/') && window.location.pathname !== '/') {
+      window.location.assign(`/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    }
     const e = json?.error ?? {};
     throw new ApiError(res.status, e.code ?? `HTTP_${res.status}`, e.message ?? `Request failed (${res.status})`, e.fields);
   }

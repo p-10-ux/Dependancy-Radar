@@ -3,61 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projects · Dependency Radar</title>
+  <title>Sign in · Dependency Radar</title>
   <link rel="stylesheet" href="/css/styles.css">
-  <script type="module" src="/js/projects.js"></script>
+  <script type="module" src="/js/auth.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="/">Dependency Radar</a>
-      <nav aria-label="Main">
-        <a href="/" aria-current="page">Projects</a>
-        <a href="/dashboard.html">Dashboard</a>
-        <a href="/scan.html">Scan text</a>
-        <a href="/demo.html">API demo</a>
-      </nav>
     </div>
   </header>
 
-  <main class="wrap" id="main">
-    <div class="page-head">
-      <div>
-        <h1>Projects</h1>
-        <p class="muted">Every project and the npm packages it depends on.</p>
+  <main class="wrap auth-wrap" id="main">
+    <section class="panel auth-card" aria-labelledby="auth-title">
+      <div class="auth-head">
+        <h1 id="auth-title">Sign in</h1>
+        <p id="auth-subtitle" class="muted">Sign in or create an account to access projects, scans, and the dashboard.</p>
       </div>
-      <button id="new-project" class="btn btn-primary" type="button">New project</button>
-    </div>
 
-    <div class="toolbar">
-      <label class="search">
-        <span class="visually-hidden">Search projects</span>
-        <input id="search" type="search" placeholder="Search by name or description" autocomplete="off">
-      </label>
-      <p id="summary" class="muted" aria-live="polite"></p>
-    </div>
+      <div id="signed-in-box" class="stack" hidden>
+        <p>Signed in as <strong id="signed-in-name"></strong> (<span id="signed-in-email" class="mono"></span>).</p>
+        <div class="head-actions">
+          <a href="/projects.html" class="btn btn-primary">Go to projects</a>
+          <button id="sign-out-btn" class="btn" type="button">Sign out</button>
+        </div>
+      </div>
 
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Description</th>
-            <th scope="col" class="num">Dependencies</th>
-            <th scope="col">Last activity</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <p id="empty" class="empty" hidden></p>
+      <div id="auth-forms" class="stack">
+        <div class="segmented auth-tabs" role="tablist" aria-label="Account mode">
+          <button type="button" class="seg" role="tab" id="tab-login" aria-selected="true" aria-pressed="true" data-mode="login">Sign in</button>
+          <button type="button" class="seg" role="tab" id="tab-signup" aria-selected="false" aria-pressed="false" data-mode="signup">Create account</button>
+        </div>
 
-    <nav class="pager" aria-label="Pagination">
-      <button id="prev" class="btn" type="button">Previous</button>
-      <span id="page-info" aria-live="polite"></span>
-      <button id="next" class="btn" type="button">Next</button>
-    </nav>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+
+        <form id="login-form" class="stack" novalidate>
+          <div class="field">
+            <label for="login-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <p class="field-error" id="login-email-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="login-password">Password <span class="req" aria-hidden="true">*</span></label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+            <p class="field-error" id="login-password-err" hidden></p>
+          </div>
+          <button id="login-submit" class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+
+        <form id="signup-form" class="stack" novalidate hidden>
+          <div class="field">
+            <label for="signup-name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="signup-name" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Ada Lovelace">
+            <p class="field-error" id="signup-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="signup-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <p class="field-error" id="signup-email-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password <span class="req" aria-hidden="true">*</span></label>
+            <p class="hint">At least 8 characters.</p>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+            <p class="field-error" id="signup-password-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="signup-confirm">Confirm password <span class="req" aria-hidden="true">*</span></label>
+            <input id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="128">
+            <p class="field-error" id="signup-confirm-err" hidden></p>
+          </div>
+          <button id="signup-submit" class="btn btn-primary" type="submit">Create account</button>
+        </form>
+      </div>
+    </section>
   </main>
 </body>
 </html>

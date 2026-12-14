@@ -31,4 +31,10 @@ export const config = Object.freeze({
   // Outside services (overridable for mirrors; tests mock the HTTP calls instead).
   registryUrl: (process.env.NPM_REGISTRY_URL ?? 'https://registry.npmjs.org').replace(/\/+$/, ''),
   osvUrl: (process.env.OSV_API_URL ?? 'https://api.osv.dev').replace(/\/+$/, ''),
+  // Default admin account ensured on seed / startup (override in .env).
+  admin: Object.freeze({
+    name: process.env.ADMIN_NAME ?? 'Admin',
+    email: (process.env.ADMIN_EMAIL ?? 'admin@dependencyradar.local').trim().toLowerCase(),
+    password: process.env.ADMIN_PASSWORD ?? 'admin1234',
+  }),
 });

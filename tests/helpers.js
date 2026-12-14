@@ -9,15 +9,16 @@ if (!config.isTest) {
 }
 
 /** Boot the app on a random port against the test database. */
-export async function startTestServer() {
+export async function startTestServer({ auth = true } = {}) {
   await runMigrations({ log: () => {} });
   const server = createApp().listen(0, '127.0.0.1');
   await once(server, 'listening');
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  let sessionCookie = '';
 
-  /** Call the API. Returns { status, body, headers }. `body` may be an object or a raw string. */
-  async function api(method, path, body) {
+  async function rawApi(method, path, body, cookie = '') {
     const init = { method, headers: {} };
+    if (cookie) init.headers.cookie = cookie;
     if (body !== undefined) {
       init.headers['content-type'] = 'application/json';
       init.body = typeof body === 'string' ? body : JSON.stringify(body);
@@ -27,10 +28,31 @@ export async function startTestServer() {
     return { status: res.status, headers: res.headers, body: text ? JSON.parse(text) : null };
   }
 
+  /** Call the API (automatically sending the test session cookie when `auth: true`). */
+  function api(method, path, body) {
+    return rawApi(method, path, body, sessionCookie);
+  }
+
+  async function reset() {
+    await query('TRUNCATE projects, dependencies, package_versions, scans, findings, users, sessions RESTART IDENTITY CASCADE');
+    sessionCookie = '';
+    if (auth) {
+      const res = await rawApi('POST', '/api/auth/signup', {
+        name: 'Test User',
+        email: 'tester@example.com',
+        password: 'test-password-123',
+      });
+      const setCookie = res.headers.get('set-cookie');
+      sessionCookie = setCookie ? setCookie.split(';')[0] : '';
+    }
+  }
+
   return {
     api,
+    unauthApi: (method, path, body) => rawApi(method, path, body),
+    getCookie: () => sessionCookie,
     baseUrl,
-    reset: () => query('TRUNCATE projects, dependencies, package_versions, scans, findings RESTART IDENTITY CASCADE'),
+    reset,
     async close() {
       server.closeAllConnections();
       server.close();

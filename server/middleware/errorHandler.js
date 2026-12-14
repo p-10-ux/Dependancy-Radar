@@ -12,6 +12,11 @@ const UNIQUE_VIOLATIONS = {
     message: 'This package is already tracked in the project',
     field: 'name',
   },
+  users_email_lower_key: {
+    code: 'EMAIL_TAKEN',
+    message: 'An account with this email already exists',
+    field: 'email',
+  },
 };
 
 // Postgres error classes that mean "database unreachable", plus Node socket errors.

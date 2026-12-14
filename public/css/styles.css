@@ -161,6 +161,13 @@ main { padding-block: 28px 64px; display: grid; gap: 18px; }
 .status-chip { font-variant-numeric: tabular-nums; font-weight: 600; }
 .usage { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 
+/* Auth */
+.auth-wrap { justify-items: center; }
+.auth-card { width: min(440px, 100%); margin-top: 16px; }
+.auth-head { display: grid; gap: 4px; }
+.auth-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.nav-user { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
+
 /* Toasts */
 .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; max-width: min(380px, calc(100vw - 32px)); }
 .toast { padding: 10px 14px; border-radius: 8px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); }
